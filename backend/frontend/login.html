@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monika G Cafe - Sign In</title>
+    <link rel="stylesheet" href="css/main.css">
+    <!-- Google OAuth Client API Script Library -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+        /* Modern Split Screen Wrap */
+        .split-container {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            background-color: var(--bg-primary);
+        }
+
+        .cafe-banner-panel {
+            flex: 1.2;
+            background-image: linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.25)), 
+                              url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3.5rem;
+            color: #ffffff;
+            text-align: center;
+        }
+
+        .cafe-banner-content h1 {
+            color: #ffffff;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 4px 14px rgba(15, 23, 42, 0.4);
+            background: none;
+            -webkit-text-fill-color: initial;
+        }
+
+        .cafe-banner-content p {
+            font-size: 1.2rem;
+            font-weight: 400;
+            line-height: 1.6;
+            max-width: 520px;
+            opacity: 0.95;
+            text-shadow: 0 2px 8px rgba(15, 23, 42, 0.4);
+        }
+
+        .form-auth-panel {
+            width: 520px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            background-color: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            overflow-y: auto;
+        }
+
+        .auth-card-wrapper {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        body.auth-body-layout {
+            display: block;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .identifier-toggle {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .identifier-toggle label {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        /* Social Integrations Button Styles */
+        .social-btn-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .social-oauth-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 0.65rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            background-color: #ffffff;
+            color: #333333;
+            transition: background 0.2s ease;
+        }
+
+        .social-oauth-btn:hover {
+            background-color: #f7f9fa;
+        }
+
+        .facebook-color-btn {
+            background-color: #1877F2;
+            color: #ffffff;
+            border: none;
+        }
+        .facebook-color-btn:hover {
+            background-color: #166FE5;
+        }
+
+        .github-color-btn {
+            background-color: #24292F;
+            color: #ffffff;
+            border: none;
+        }
+        .github-color-btn:hover {
+            background-color: #1B1F23;
+        }
+
+        /* Microsoft Button Style */
+        .microsoft-color-btn {
+            background-color: #2f2f2f;
+            color: #ffffff;
+            border: none;
+        }
+        .microsoft-color-btn:hover {
+            background-color: #1a1a1a;
+        }
+
+        @media (max-width: 950px) {
+            .cafe-banner-panel {
+                display: none;
+            }
+            .form-auth-panel {
+                width: 100vw;
+                padding: 2rem;
+                border-left: none;
+            }
+        }
+    </style>
+</head>
+<body class="auth-body-layout">
+
+    <div class="split-container">
+        
+        <div class="cafe-banner-panel">
+            <div class="cafe-banner-content">
+                <h1>Monika G Cafe</h1>
+                <p>Welcome to the central operations workspace. Efficiently manage menus, oversee customer desk logs, issue invoices, and track your inventory reporting in real time.</p>
+            </div>
+        </div>
+
+        <div class="form-auth-panel">
+            <div class="auth-card-wrapper">
+                
+                <div class="auth-header">
+                    <div class="auth-logo">☕</div>
+                    <h2>Sign In</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.25rem;">Operations Hub Portal</p>
+                </div>
+
+                <div class="auth-tabs">
+                    <div class="auth-tab active" id="tabPassword" onclick="switchTab('password')">Password</div>
+                    <div class="auth-tab" id="tabOTP" onclick="switchTab('otp')">OTP Login</div>
+                </div>
+
+                <!-- Password Form Layout -->
+                <form id="passwordForm">
+                    <div class="identifier-toggle">
+                        <label><input type="radio" name="pwdLoginType" value="email" checked onclick="togglePasswordInputFields('email')"> Email</label>
+                        <label><input type="radio" name="pwdLoginType" value="phone" onclick="togglePasswordInputFields('phone')"> Phone Number</label>
+                    </div>
+
+                    <div class="form-group" id="pwdEmailGroup">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" placeholder="name@example.com">
+                    </div>
+
+                    <div class="form-group" id="pwdPhoneGroup" style="display: none;">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" placeholder="9894868252">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%; margin-top: 0.5rem; background: var(--primary-gradient); color: #ffffff;">Access Account</button>
+                </form>
+
+                <!-- OTP Form Layout -->
+                <form id="otpForm" style="display: none;">
+                    <div class="identifier-toggle">
+                        <label><input type="radio" name="otpLoginType" value="email" checked onclick="toggleOtpInputFields('email')"> Email OTP</label>
+                        <label><input type="radio" name="otpLoginType" value="phone" onclick="toggleOtpInputFields('phone')"> Phone OTP</label>
+                    </div>
+
+                    <div class="form-group" id="otpEmailGroup">
+                        <label for="otpEmail">Email Address</label>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="email" id="otpEmail" placeholder="name@example.com">
+                            <button type="button" id="sendEmailOtpBtn" class="btn btn-secondary" style="padding: 0 1rem; white-space: nowrap;">Send OTP</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="otpPhoneGroup" style="display: none;">
+                        <label for="otpPhone">Phone Number</label>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="tel" id="otpPhone" placeholder="9360202218">
+                            <button type="button" id="sendPhoneOtpBtn" class="btn btn-secondary" style="padding: 0 1rem; white-space: nowrap;">Send OTP</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="otpCodeGroup" style="display: none; margin-top: 1rem;">
+                        <label for="otpCode" id="otpCodeLabel">Verification Code</label>
+                        <input type="text" id="otpCode" placeholder="Enter 6-digit OTP" maxlength="6" required>
+                    </div>
+
+                    <button type="submit" id="otpSubmitBtn" class="btn" style="width: 100%; margin-top: 1.5rem; display: none; background: var(--primary-gradient); color: #ffffff;">Verify & Login</button>
+                </form>
+
+                <div class="separator">or</div>
+
+                <!-- Federated Ecosystem Native Button Wrappers -->
+                <div class="social-btn-stack">
+                    <div class="google-btn-container">
+                        <div id="g_id_onload"
+                             data-client_id="21682702205-hh0p044peuf868seg4hlsipon1jrcp5s.apps.googleusercontent.com"
+                             data-callback="handleCredentialResponse"
+                             data-auto_prompt="false">
+                        </div>
+                        <div class="g_id_signin"
+                             data-type="standard"
+                             data-size="large"
+                             data-theme="outline"
+                             data-text="sign_in_with"
+                             data-shape="rectangular"
+                             data-logo_alignment="left"
+                             style="width: 100%;">
+                        </div>
+                    </div>
+
+                    <!-- Microsoft OAuth Button -->
+                    <button type="button" class="social-oauth-btn microsoft-color-btn" onclick="loginWithMicrosoft()">
+                        <svg width="18" height="18" viewBox="0 0 23 23" style="margin-right: 0.25rem;">
+                            <path fill="#f35325" d="M1 1h10v10H1z"/>
+                            <path fill="#81bc06" d="M12 1h10v10H12z"/>
+                            <path fill="#05a6f0" d="M1 12h10v10H1z"/>
+                            <path fill="#ffba08" d="M12 12h10v10H12z"/>
+                        </svg>
+                        Continue with Microsoft
+                    </button>
+
+                    <button type="button" class="social-oauth-btn facebook-color-btn" onclick="loginWithFacebook()">
+                        Continue with Facebook
+                    </button>
+
+                    <button type="button" class="social-oauth-btn github-color-btn" onclick="loginWithGithub()">
+                        Continue with GitHub
+                    </button>
+                </div>
+                
+                <div style="text-align: center; margin-top: 1.25rem;">
+                    <a href="#" onclick="triggerMockGoogleLogin()" style="color: var(--text-secondary); font-size: 0.8rem; text-decoration: none; border-bottom: 1px dashed var(--text-secondary);">Test with Mock Google Login</a>
+                </div>
+
+                <p style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem;">
+                    <span style="color: var(--text-secondary)">New to the system?</span> 
+                    <a href="register.html" style="color: var(--accent); font-weight: 600; text-decoration: none; margin-left: 0.25rem;">Create Account</a>
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Centralized Javascript Architecture -->
+    <script src="js/api.js"></script>
+    <script>
+        // ── 🔄 AUTOMATIC OAUTH CALLBACK PROCESSING ───────────────────
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log("📌 Authentication Lifecycle Initialized.");
+
+            // 1. GitHub Authorization Code Interceptor
+            const urlParams = new URLSearchParams(window.location.search);
+            const githubCode = urlParams.get('code');
+            if (githubCode) {
+                console.log("🚀 GitHub Authorization Code Intercepted:", githubCode);
+                handleGithubCallback(githubCode);
+                return;
+            }
+
+            // 2. Microsoft & Facebook Access Token Interceptor
+            const urlHash = window.location.hash;
+            if (urlHash && urlHash.includes("access_token=")) {
+                const cleanHashParams = new URLSearchParams(urlHash.replace("#", "?"));
+                const accessToken = cleanHashParams.get("access_token");
+                const oauthProvider = sessionStorage.getItem("oauth_provider");
+
+                if (accessToken) {
+                    // Microsoft login condition
+                    if (oauthProvider === "microsoft" || urlHash.includes("token_type=")) {
+                        sessionStorage.removeItem("oauth_provider");
+                        console.log("🚀 Microsoft Implicit Access Token Intercepted.");
+                        handleMicrosoftCallback(accessToken);
+                        return;
+                    }
+
+                    // Facebook login condition
+                    if (oauthProvider === "facebook") {
+                        sessionStorage.removeItem("oauth_provider");
+                        console.log("🚀 Facebook Implicit Access Token Intercepted.");
+                        handleFacebookCallback(accessToken);
+                        return;
+                    }
+                }
+            }
+        });
+
+        // ── 📋 GENERAL TAB SWITCH HELPERS ──────────────────────────────
+        function switchTab(mode) {
+            document.getElementById("tabPassword").classList.toggle("active", mode === 'password');
+            document.getElementById("tabOTP").classList.toggle("active", mode === 'otp');
+            document.getElementById("passwordForm").style.display = mode === 'password' ? "block" : "none";
+            document.getElementById("otpForm").style.display = mode === 'otp' ? "block" : "none";
+        }
+
+        function togglePasswordInputFields(type) {
+            document.getElementById("pwdEmailGroup").style.display = type === 'email' ? "block" : "none";
+            document.getElementById("pwdPhoneGroup").style.display = type === 'phone' ? "block" : "none";
+            if(type === 'email') document.getElementById("phone").value = "";
+            else document.getElementById("email").value = "";
+        }
+
+        function toggleOtpInputFields(type) {
+            document.getElementById("otpEmailGroup").style.display = type === 'email' ? "block" : "none";
+            document.getElementById("otpPhoneGroup").style.display = type === 'phone' ? "block" : "none";
+            document.getElementById("otpCodeGroup").style.display = "none";
+            document.getElementById("otpSubmitBtn").style.display = "none";
+            document.getElementById("otpCode").value = "";
+            if(type === 'email') document.getElementById("otpPhone").value = "";
+            else document.getElementById("otpEmail").value = "";
+        }
+
+        // ── 🔒 PASSWORD BASE LOGIN SUBMIT ───────────────────────────
+        document.getElementById("passwordForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const loginType = document.querySelector('input[name="pwdLoginType"]:checked').value;
+            const password = document.getElementById("password").value;
+            let usernameValue = loginType === 'email' ? document.getElementById("email").value.trim() : document.getElementById("phone").value.trim();
+
+            if (!usernameValue || !password) {
+                alert("❌ Please fulfill credential fields completely.");
+                return;
+            }
+
+            const formPayload = new URLSearchParams();
+            formPayload.append("username", usernameValue);
+            formPayload.append("password", password);
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: formPayload
+                });
+                const res = await response.json();
+                if (response.ok && res.access_token) {
+                    localStorage.setItem("access_token", res.access_token);
+                    window.location.href = "dashboard.html";
+                } else {
+                    alert(`❌ Login Failed: ${res.detail || 'Invalid Credentials'}`);
+                }
+            } catch (err) {
+                alert("❌ Cannot reach backend service.");
+            }
+        });
+
+        // ── 📱 OTP LIFECYCLE MANAGEMENT ──────────────────────────────
+        document.getElementById("sendEmailOtpBtn").addEventListener("click", async () => {
+            const email = document.getElementById("otpEmail").value.trim();
+            if (!email) { alert("Please input your email field first."); return; }
+            
+            const btn = document.getElementById("sendEmailOtpBtn");
+            btn.disabled = true; btn.innerText = "Sending...";
+
+            const res = await apiRequest("/auth/send-otp", "POST", { email });
+            btn.disabled = false; btn.innerText = "Resend OTP";
+
+            if (res && !res.error) {
+                alert("OTP has been sent to your email!");
+                document.getElementById("otpCodeLabel").innerText = "Email Verification Code";
+                document.getElementById("otpCodeGroup").style.display = "block";
+                document.getElementById("otpSubmitBtn").style.display = "block";
+            } else {
+                alert(res?.detail || "Failed to deliver code.");
+            }
+        });
+
+        document.getElementById("sendPhoneOtpBtn").addEventListener("click", async () => {
+            const phone = document.getElementById("otpPhone").value.trim();
+            if (!phone) { alert("Please input your phone profile first."); return; }
+            
+            const btn = document.getElementById("sendPhoneOtpBtn");
+            btn.disabled = true; btn.innerText = "Sending...";
+
+            const res = await apiRequest("/auth/send-otp-phone", "POST", { phone: phone });
+            btn.disabled = false; btn.innerText = "Resend OTP";
+
+            if (res && !res.error) {
+                alert("OTP has been dispatched! Check your mobile device.");
+                document.getElementById("otpCodeLabel").innerText = "Phone Verification Code";
+                document.getElementById("otpCodeGroup").style.display = "block";
+                document.getElementById("otpSubmitBtn").style.display = "block";
+            } else {
+                alert(res?.detail || "Failed to send phone OTP.");
+            }
+        });
+
+        document.getElementById("otpForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const type = document.querySelector('input[name="otpLoginType"]:checked').value;
+            const code = document.getElementById("otpCode").value.trim();
+
+            let endpoint = "/auth/verify-otp";
+            let payload = { otp_code: code };
+
+            if (type === 'email') {
+                payload.email = document.getElementById("otpEmail").value.trim();
+            } else {
+                endpoint = "/auth/verify-otp-phone";
+                payload.phone = document.getElementById("otpPhone").value.trim();
+            }
+
+            const res = await apiRequest(endpoint, "POST", payload);
+            if (res && res.access_token) {
+                localStorage.setItem("access_token", res.access_token);
+                window.location.href = "dashboard.html";
+            } else {
+                alert(res?.detail || "Verification failed. Code string incorrect.");
+            }
+        });
+
+        // ── 🌐 GOOGLE OAUTH WORKFLOW ──────────────────────────────────
+        async function handleCredentialResponse(response) {
+            console.log("🚀 Google ID Token Received:", response.credential);
+            try {
+                const res = await fetch("http://127.0.0.1:8000/auth/google-login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ token: response.credential })
+                });
+                
+                const data = await res.json();
+                if (res.ok && data.access_token) {
+                    localStorage.setItem("access_token", data.access_token);
+                    window.location.href = "dashboard.html";
+                } else {
+                    alert(`❌ Google Login Failed: ${data.detail || 'Handshake rejected by backend.'}`);
+                }
+            } catch (err) {
+                alert("❌ Cannot reach backend during Google validation.");
+            }
+        }
+
+        async function triggerMockGoogleLogin() {
+            const inputEmail = prompt("Enter a mock name/email prefix to simulate a Google account:", "testuser");
+            if (!inputEmail) return;
+            
+            const mockToken = "mock_google_token_" + inputEmail;
+            
+            try {
+                const res = await fetch("http://127.0.0.1:8000/auth/google-login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ token: mockToken })
+                });
+                
+                const data = await res.json();
+                if (res.ok && data.access_token) {
+                    localStorage.setItem("access_token", data.access_token);
+                    window.location.href = "dashboard.html";
+                } else {
+                    alert(`❌ Mock Google Login Failed: ${data.detail || 'Backend error.'}`);
+                }
+            } catch (err) {
+                alert("❌ Cannot reach backend during mock validation.");
+            }
+        }
+
+        // ── 🌐 MICROSOFT OAUTH WORKFLOW ──────────────────────────────
+        function loginWithMicrosoft() {
+            const msClientId = "cd38ef03-02d1-4a80-b356-d0f35d93d00d"; 
+            const redirectUri = encodeURIComponent("http://localhost:8000/login.html");
+            
+            sessionStorage.setItem("oauth_provider", "microsoft");
+
+            const msAuthUrl = `https://login.microsoftonline.com/common/oauth2/v2.0/authorize?` +
+                `client_id=${msClientId}` +
+                `&response_type=token` +
+                `&redirect_uri=${redirectUri}` +
+                `&scope=openid%20profile%20email%20User.Read` +
+                `&response_mode=fragment`;
+
+            window.location.href = msAuthUrl;
+        }
+
+        async function handleMicrosoftCallback(accessToken) {
+            try {
+                const response = await fetch("http://127.0.0.1:8000/auth/microsoft-login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ token: accessToken })
+                });
+                const res = await response.json();
+                if (response.ok && res.access_token) {
+                    localStorage.setItem("access_token", res.access_token);
+                    window.location.href = "dashboard.html";
+                } else {
+                    alert(`❌ Microsoft Auth Failed: ${res.detail || 'Handshake rejected by backend.'}`);
+                }
+            } catch (err) {
+                alert("❌ Cannot reach backend during Microsoft validation.");
+            }
+        }
+
+        // ── 🌐 FACEBOOK OAUTH WORKFLOW ────────────────────────────────
+        function loginWithFacebook() {
+            const fbAppId = "1532074051997650"; 
+            const redirectUri = encodeURIComponent("http://localhost:8000/login.html");
+            sessionStorage.setItem("oauth_provider", "facebook");
+            window.location.href = `https://www.facebook.com/v12.0/dialog/oauth?client_id=${fbAppId}&redirect_uri=${redirectUri}&response_type=token&scope=email%20public_profile`;
+        }
+
+        async function handleFacebookCallback(accessToken) {
+            try {
+                const response = await fetch("http://127.0.0.1:8000/auth/facebook-login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ token: accessToken })
+                });
+                const res = await response.json();
+                if (response.ok && res.access_token) {
+                    localStorage.setItem("access_token", res.access_token);
+                    window.location.href = "dashboard.html";
+                } else {
+                    alert(`❌ Facebook Auth Failed: ${res.detail || 'Handshake rejected by backend.'}`);
+                }
+            } catch (err) {
+                alert("❌ Cannot reach backend during Facebook validation.");
+            }
+        }
+
+        // ── 🌐 GITHUB OAUTH WORKFLOW ──────────────────────────────────
+        function loginWithGithub() {
+            const githubClientId = "Ov23liTaPw6WNHzfgkNw"; 
+            const redirectUri = encodeURIComponent("http://localhost:8000/login.html");
+            window.location.href = `https://github.com/login/oauth/authorize?client_id=${githubClientId}&redirect_uri=${redirectUri}&scope=user:email`;
+        }
+
+        async function handleGithubCallback(code) {
+            try {
+                const response = await fetch("http://127.0.0.1:8000/auth/github-login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ code: code })
+                });
+                const res = await response.json();
+                if (response.ok && res.access_token) {
+                    localStorage.setItem("access_token", res.access_token);
+                    window.location.href = "dashboard.html";
+                } else {
+                    alert(`❌ GitHub Handshake Failed: ${res.detail || 'Authorization code invalid.'}`);
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }
+            } catch (err) {
+                alert("❌ Cannot reach backend during GitHub validation.");
+            }
+        }
+    </script>
+</body>
+</html>

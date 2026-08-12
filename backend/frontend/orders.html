@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>Order Processing</title>
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+    <div class="sidebar" id="sidebar-container"></div>
+    <main class="main-content">
+        <h1>Order Desk</h1>
+        <div class="card">
+            <h3>Place Express Order</h3>
+            <form id="orderForm">
+                <div class="form-group"><label>Item ID</label><input type="number" id="itemId" required></div>
+                <div class="form-group"><label>Quantity</label><input type="number" id="qty" value="1" required></div>
+                <div class="form-group"><label>Type</label>
+                    <select id="type"><option>Dine-in</option><option>Takeaway</option></select>
+                </div>
+                <button type="submit" class="btn">Submit Order</button>
+            </form>
+        </div>
+        <div class="card">
+            <h3>Live Order Queue</h3>
+            <table>
+                <thead><tr><th>Order ID</th><th>Type</th><th>Status</th></tr></thead>
+                <tbody id="queue"></tbody>
+            </table>
+        </div>
+    </main>
+    <script src="js/api.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script>
+        async function loadOrders() {
+            const list = await apiRequest("/orders/");
+            document.getElementById("queue").innerHTML = list.map(o => `<tr><td>#${o.order_id}</td><td>${o.order_type}</td><td><strong>${o.order_status}</strong></td></tr>`).join("");
+        }
+        document.getElementById("orderForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const payload = { order_type: document.getElementById("type").value, items: [{ item_id: parseInt(document.getElementById("itemId").value), quantity: parseInt(document.getElementById("qty").value), unit_price: 5.0 }] };
+            await apiRequest("/orders/", "POST", payload);
+            loadOrders();
+        });
+        loadOrders();
+    </script>
+</body>
+</html>

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monika G Cafe - Billing & Invoice</title>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;500;600;700;800&display=swap');
+
+        :root {
+            /* ── 🎨 CLEAN LIGHT BASE THEME ────────────────────────────── */
+            --bg-primary: #f1f5f9;       /* Rich light slate background */
+            --bg-secondary: #ffffff;     /* Solid white background for sidebar and cards */
+           
+            /* ── 🎨 ACCENT COLORS ──────────────────────────────────────── */
+            --accent: #6d28d9;           /* Deep readable violet purple */
+            --accent-hover: #5b21b6;     /* Darker rich purple for hover states */
+            --accent-glow: rgba(109, 40, 217, 0.08);
+            --primary-gradient: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 100%);
+           
+            /* ── 🎨 HIGH-CONTRAST TEXT READABILITY ────────────────────── */
+            --text-primary: #0f172a;     /* Deep dark charcoal slate */
+            --text-secondary: #64748b;   /* Clean medium slate gray */
+           
+            /* ── 🎨 CARD & LAYOUT ACCENTS ───────────────────────────────── */
+            --card-bg: #ffffff;
+            --card-border: #e2e8f0;     
+            --border-color: #cbd5e1;     
+           
+            /* ── 🎨 STATUS MESSAGES ─────────────────────────────────────── */
+            --success: #10b981;
+            --error: #ef4444;
+           
+            /* ── 📋 FONTS & LAYOUT SHADOWS ──────────────────────────────── */
+            --font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.05);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 280px;
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2.5rem;
+            padding-left: 0.5rem;
+        }
+
+        .brand-logo {
+            font-size: 1.75rem;
+        }
+
+        .brand-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.5px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 0.85rem 1rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .sidebar-menu a:hover {
+            color: var(--accent);
+            background-color: rgba(109, 40, 217, 0.04);
+            transform: translateX(4px);
+        }
+
+        .sidebar-menu a.active {
+            color: #ffffff;
+            background: var(--primary-gradient);
+            font-weight: 600;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        .sidebar-footer {
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--card-border);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: 280px;
+            padding: 2.5rem 3rem;
+            flex-grow: 1;
+            min-height: 100vh;
+        }
+
+        h1 {
+            font-size: 2.25rem;
+            margin-bottom: 2rem;
+            background: linear-gradient(120deg, var(--text-primary) 30%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Cards Layout */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .card h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.25rem;
+            border-left: 4px solid var(--accent);
+            padding-left: 0.75rem;
+        }
+
+        /* Forms & Input Boxes Styling (Clean Light Mode Forced Fix) */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1.25rem;
+            width: 100%;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Anti-Cache Aggressive Light Fill Logic for Input Boxes */
+        input, select, textarea,
+        input[type="text"],
+        input[type="number"],
+        .form-group input,
+        .form-group select {
+            width: 100% !important;
+            padding: 0.85rem 1.15rem !important;
+            background-color: #f8fafc !important; /* Premium light-grey slate fill */
+            background: #f8fafc !important;
+            border: 1px solid var(--border-color) !important;
+            border-radius: var(--radius-sm) !important;
+            color: #0f172a !important; /* Rich Dark text inside light fields */
+            font-family: var(--font-family) !important;
+            font-size: 0.95rem !important;
+            transition: all 0.2s ease !important;
+        }
+
+        input::placeholder {
+            color: #94a3b8 !important;
+            opacity: 1 !important;
+        }
+
+        /* Highlight box state focus */
+        input:focus, select:focus {
+            outline: none !important;
+            border-color: var(--accent) !important;
+            box-shadow: 0 0 0 3px var(--accent-glow) !important;
+            background-color: #ffffff !important; 
+            background: #ffffff !important;
+        }
+
+        /* Buttons Styling */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.85rem 1.75rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            font-family: var(--font-family);
+            border-radius: var(--radius-sm);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            gap: 0.5rem;
+        }
+
+        .btn-accent {
+            background: var(--primary-gradient);
+            color: #ffffff;
+            box-shadow: 0 4px 14px var(--accent-glow);
+        }
+
+        .btn-accent:hover {
+            background: linear-gradient(135deg, var(--accent-hover) 0%, #8b5cf6 100%);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background-color: #f1f5f9;
+            border-color: var(--text-secondary);
+        }
+
+        .btn-logout {
+            background-color: #fef2f2;
+            color: var(--error);
+            border: 1px solid #fee2e2;
+        }
+
+        .btn-logout:hover {
+            background-color: var(--error);
+            color: #ffffff;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 1rem;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            padding: 1rem 1.25rem;
+            text-align: left;
+            border-bottom: 2px solid var(--card-border);
+        }
+
+        td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--card-border);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        /* ── 🧾 INVOICE POP-OUT CUSTOM OVERRIDES ────────────────── */
+        .invoice-box {
+            margin-top: 2rem;
+            padding: 2rem;
+            border: 1px dashed var(--accent);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            display: none; 
+            box-shadow: var(--shadow-md);
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .invoice-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .invoice-details {
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .invoice-total-row {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent-hover);
+            margin-top: 1rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 0.5rem;
+            text-align: right;
+        }
+
+        .print-btn {
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        @media print {
+            body * { display: none; }
+            .invoice-box, .invoice-box * { display: block; }
+            .invoice-box { border: none; background: white; color: black; position: absolute; left: 0; top: 0; }
+            .print-btn { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar" id="sidebar-container">
+        <div class="sidebar-brand">
+            <span class="brand-logo">☕</span>
+            <span class="brand-text">Monika G Cafe</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#dashboard">📊 Dashboard</a></li>
+            <li><a href="#menu">🍟 Menu Catalog</a></li>
+            <li><a href="#order">🛒 Order Desk</a></li>
+            <li><a href="#billing" class="active">📑 Billing / Invoice</a></li>
+            <li><a href="#inventory">📦 Inventory</a></li>
+            <li><a href="#employees">👥 Employees</a></li>
+            <li><a href="#customers">👤 Customers</a></li>
+            <li><a href="#reservations">📅 Reservations</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="btn btn-logout" style="width: 100%;">Logout</button>
+        </div>
+    </div>
+    
+    <main class="main-content">
+        <h1>Checkout Window</h1>
+        
+        <div class="card">
+            <h3>Process Customer Invoice</h3>
+            <form id="billForm">
+                <div class="form-group">
+                    <label for="oid">Order ID</label>
+                    <input type="number" id="oid" placeholder="e.g. 1" required>
+                </div>
+                <div class="form-group">
+                    <label for="tot">Subtotal Amount ($)</label>
+                    <input type="number" step="0.01" id="tot" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label for="method">Payment Method</label>
+                    <select id="method">
+                        <option value="UPI">UPI</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Card">Credit/Debit Card</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-accent">Process Payment & Generate Invoice</button>
+            </form>
+        </div>
+
+        <div class="invoice-box" id="invoiceContainer">
+            <div class="invoice-header">
+                <div>
+                    <div class="invoice-title">☕ MONIKA G CAFE</div>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);">Operations Hub Invoice Gateway</p>
+                </div>
+                <div style="text-align: right;">
+                    <h4 style="color: var(--accent);">INVOICE RECEIPT</h4>
+                    <p id="invDate" style="font-size: 0.85rem; color: var(--text-secondary);"></p>
+                </div>
+            </div>
+            
+            <div class="invoice-details">
+                <p><strong>Order Reference ID:</strong> #<span id="invOrderId"></span></p>
+                <p><strong>Payment Strategy:</strong> <span id="invMethod"></span></p>
+                <p><strong>Payment Status:</strong> <span style="color: var(--success); font-weight: bold;">PAID</span></p>
+            </div>
+
+            <table style="margin-top: 1rem; width: 100%;">
+                <thead>
+                    <tr>
+                        <th>Description</th>
+                        <th style="text-align: right;">Total Allocation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Cafe Dining Order Subtotal Items Gross</td>
+                        <td style="text-align: right;" id="invSubtotal">$0.00</td>
+                    </tr>
+                    <tr>
+                        <td>GST / System Taxes (<span id="invGstRate">5.00</span>%)</td>
+                        <td style="text-align: right;" id="invTax">$0.00</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="invoice-total-row">
+                Grand Total Amount Paid: <span id="invGrandTotal">$0.00</span>
+            </div>
+
+            <button class="btn btn-secondary print-btn" onclick="window.print()">🖨️ Print / Download Invoice PDF</button>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script>
+        document.getElementById("billForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            
+            const GST_RATE = 0.05; 
+            const amount = parseFloat(document.getElementById("tot").value) || 0.0;
+            const orderId = parseInt(document.getElementById("oid").value);
+            const method = document.getElementById("method").value;
+            
+            const taxAmount = amount * GST_RATE;
+            const grandTotal = amount + taxAmount;
+            
+            const payload = { 
+                order_id: orderId, 
+                subtotal: amount, 
+                tax_amount: taxAmount, 
+                discount_applied: 0.0, 
+                total_amount: grandTotal, 
+                payment_method: method 
+            };
+            
+            const res = await apiRequest("/billing/", "POST", payload);
+            
+            if (res && !res.error) {
+                alert("Transaction completed successfully!");
+                
+                document.getElementById("invOrderId").innerText = orderId;
+                document.getElementById("invMethod").innerText = method;
+                document.getElementById("invSubtotal").innerText = `$${amount.toFixed(2)}`;
+                document.getElementById("invGstRate").innerText = (GST_RATE * 100).toFixed(2);
+                document.getElementById("invTax").innerText = `$${taxAmount.toFixed(2)}`;
+                document.getElementById("invGrandTotal").innerText = `$${grandTotal.toFixed(2)}`;
+                document.getElementById("invDate").innerText = new Date().toLocaleString();
+                
+                document.getElementById("invoiceContainer").style.display = "block";
+                document.getElementById("billForm").reset();
+            } else {
+                alert("Billing Error: " + (typeof res?.detail === 'object' ? JSON.stringify(res.detail) : res?.detail));
+                document.getElementById("invoiceContainer").style.display = "none";
+            }
+        });
+    </script>
+</body>
+</html>
